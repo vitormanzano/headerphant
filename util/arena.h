@@ -116,15 +116,14 @@ static inline void arena_destroy(arena_t *const are, const bool free_self)
     if (are == NULL)
         return;
 
+    free(are->ptr);
     if (free_self)
     {
-        free(are->ptr);
         free(are);
     }
     else
     {
         arena_reset(are);
-        free(are->ptr);
         are->ptr = NULL;
         are->n = 0;
     }
@@ -141,14 +140,15 @@ static inline void arena_destroy(arena_t *const are, const bool free_self)
  */
 static inline void *arena_alloc(arena_t *const are, const size_t len)
 {
-    char *new_start_len = (are->ptr + are->len);
     if (len > (are->n - are->len))
     {
         are->err = ARENA_ERR_ALLOC;
         return NULL;
     }
 
+    char *const start = are->ptr + are->len;
+
     are->err = ARENA_ERR_OK;
-    are->len = are->len + len;
-    return new_start_len;
+    are->len += len;
+    return start;
 }
